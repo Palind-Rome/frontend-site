@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARS Challenge Platform</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+            line-height: 1.7;
+            color: #444;
+            background-color: #f7f8fa; /* A very light grey background */
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            position: relative;
+            text-align: center;
+            padding: 80px 20px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            color: #ffffff;
+            min-height: 300px;
+            background: url('../bg-photo.png') center/cover no-repeat;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+        .header-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 200px;
+        }
+        .header h1 {
+            font-size: 3.2em;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.7);
+        }
+        .header p {
+            font-size: 1.2em;
+            color: #f0f0f0;
+            margin-top: 10px;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.7);
+        }
+        .header a {
+            color: #fff;
+            text-decoration: underline;
+            font-weight: 500;
+        }
+        .header a:hover {
+            text-decoration: none;
+        }
+        .nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+        .nav a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .nav a:hover {
+            background-color: #D99441;
+            color: #fff;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 35px 40px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+        .card h2 {
+            font-size: 2em;
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #D99441;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .card p, .card li {
+            font-size: 1.05em;
+            color: #222;
+            text-align: left;
+        }
+        .card strong {
+            color: #111;
+        }
+        .card ul {
+            padding-left: 25px;
+            margin-top: 15px;
+        }
+        .card ul li {
+            margin-bottom: 10px;
+        }
+        .join-button {
+            display: inline-block;
+            background-color: #D99441;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .join-button:hover {
+            background-color: #b87d38;
+            transform: translateY(-2px);
+        }
+        button.join-button {
+          border: none;
+          background: #D99441;
+          color: #fff;
+          cursor: pointer;
+          font-size: 1.2em;
+          font-weight: 600;
+          border-radius: 8px;
+          padding: 8px 18px;
+          margin-top: 20px;
+          transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        button.join-button:hover {
+          background-color: #b87d38;
+          transform: translateY(-2px);
+        }
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1em;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px #0001;
+        }
+        .leaderboard-table th, .leaderboard-table td {
+            border: 1px solid #ddd;
+            padding: 0.5em;
+            text-align: center;
+        }
+        .api-key {
+            background: #f0f0f0;
+            padding: 0.5em;
+            border-radius: 4px;
+            word-break: break-all;
+        }
+        .error { color: #c00; margin-bottom: 1em; }
+        .success { color: #080; margin-bottom: 1em; }
+        .hidden { display: none !important; }
+        /* --- TIMELINE STYLES --- */
+        .timeline-container {
+          display: flex;
+          justify-content: space-between;
+          position: relative;
+          margin-top: 20px;
+      }
+      .timeline-container::before {
+          content: '';
+          position: absolute;
+          top: 10px;
+          left: 10%;
+          right: 10%;
+          height: 4px;
+          background-color: #e9ecef;
+          z-index: 1;
+      }
+      .timeline-event {
+          position: relative;
+          z-index: 2;
+          text-align: center;
+          width: 25%;
+      }
+      .timeline-event .dot {
+          width: 24px;
+          height: 24px;
+          background-color: #fff;
+          border: 4px solid  #2D3A7F;
+          border-radius: 50%;
+          margin: 0 auto;
+          margin-bottom: 15px;
+      }
+      .timeline-event.active .dot {
+          background-color:  #2D3A7F;
+      }
+      .timeline-event .date {
+          text-align: center;
+          font-weight: 600;
+          font-size: 1.1em;
+          color: #222;
+      }
+      .timeline-event .description {
+          text-align: center;
+          color: #333;
+      }
+      /* --- Upload Controls Enhanced Styles --- */
+      .upload-controls-enhanced {
+        background: #f8f9fb;
+        border-radius: 14px;
+        padding: 22px 28px 16px 28px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px #0001;
+        border: 1.5px solid #e9ecef;
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .upload-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+        width: 100%;
+      }
+      .upload-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 120px;
+        justify-content: center;
+      }
+      .upload-group:last-child {
+        min-width: unset;
+        width: auto;
+        flex: 0 0 auto;
+      }
+      .upload-group.file-upload-group {
+        min-width: 220px;
+        flex: 1 1 220px;
+        position: relative;
+      }
+      .file-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .file-input-wrapper input[type="file"] {
+        opacity: 0;
+        width: 0.1px;
+        height: 0.1px;
+        position: absolute;
+        z-index: -1;
+      }
+      .file-input-label {
+        display: inline-block;
+        background: #e9ecef;
+        color: #2D3A7F;
+        border-radius: 6px;
+        padding: 8px 18px;
+        font-size: 1em;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+        border: 1px solid #d0d4e0;
+        margin-right: 10px;
+      }
+      .file-input-label:hover {
+        background: #D99441;
+        color: #fff;
+      }
+      .file-input-filename {
+        font-size: 0.98em;
+        color: #444;
+        margin-left: 2px;
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+      }
+      .upload-group label {
+        font-size: 1em;
+        color: #2D3A7F;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .upload-group select,
+      .upload-group input[type="text"],
+      .upload-group input[type="file"] {
+        border: 1px solid #d0d4e0;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 1em;
+        background: #fff;
+        transition: border 0.2s;
+      }
+      .upload-group input[type="file"] {
+        padding: 4px 0;
+        background: #f7f8fa;
+      }
+      .upload-group select:focus,
+      .upload-group input[type="text"]:focus {
+        border: 1.5px solid #D99441;
+        outline: none;
+      }
+      .task-selector {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .task-selector button {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: #e9ecef;
+        color: #2D3A7F;
+        font-size: 1.2em;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .task-selector button:hover {
+        background: #D99441;
+        color: #fff;
+      }
+      .task-selector input[type="text"] {
+        width: 44px;
+        text-align: center;
+        font-size: 1.1em;
+        border-radius: 6px;
+        border: 1px solid #d0d4e0;
+        background: #fff;
+        margin: 0 2px;
+      }
+      .upload-group .join-button {
+        margin-top: 0;
+        min-width: unset;
+        width: auto;
+        padding-left: 0.75em;
+        padding-right: 0.75em;
+        /* Remove extra inherited padding */
+        padding: 8px 0.75em;
+        margin-left: 10px;
+      }
+      .upload-row .upload-group:last-child {
+        flex-shrink: 0;
+      }
+      #delete-submission {
+        min-width: unset !important;
+        width: auto !important;
+        padding-left: 0.75em !important;
+        padding-right: 0.75em !important;
+        margin-left: 0 !important;
+        display: inline-block !important;
+        margin-top: 10px;
+      }
+      
+      /* --- Upload Progress Bar Styles --- */
+      .upload-progress-container {
+        margin-top: 15px;
+        background: #f8f9fb;
+        border-radius: 8px;
+        padding: 15px;
+        border: 1px solid #e9ecef;
+        display: none;
+      }
+      
+      .upload-progress-bar {
+        width: 100%;
+        height: 20px;
+        background-color: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 10px;
+        position: relative;
+      }
+      
+      .upload-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #D99441, #b87d38);
+        border-radius: 10px;
+        width: 0%;
+        transition: width 0.3s ease;
+        position: relative;
+      }
+      
+      .upload-progress-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background-image: linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, .2) 25%,
+          transparent 25%,
+          transparent 50%,
+          rgba(255, 255, 255, .2) 50%,
+          rgba(255, 255, 255, .2) 75%,
+          transparent 75%,
+          transparent
+        );
+        background-size: 20px 20px;
+        animation: progress-stripe 1s linear infinite;
+      }
+      
+      @keyframes progress-stripe {
+        0% { background-position: 0 0; }
+        100% { background-position: 20px 0; }
+      }
+      
+      .upload-progress-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9em;
+        color: #555;
+      }
+      
+      .upload-progress-metrics {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #2D3A7F;
+      }
+      
+      .upload-progress-percentage {
+        font-weight: 600;
+        color: #2D3A7F;
+      }
+      
+      .upload-progress-status {
+        font-size: 0.85em;
+        color: #666;
+      }
+      
+      .upload-progress-container.error .upload-progress-fill {
+        background: linear-gradient(90deg, #dc3545, #c82333);
+      }
+      
+      .upload-progress-container.success .upload-progress-fill {
+        background: linear-gradient(90deg, #28a745, #218838);
+      }
+    </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-content">
+        <h1>MARS Challenge Platform</h1>
+        <p>Submit, track, and evaluate your solutions for the Multi-Agent Embodied Intelligence Challenge</p>
+      </div>
+    </header>
+    <nav class="nav hidden" id="main-nav">
+      <a href="#" id="nav-dashboard">Dashboard</a>
+      <a href="#" id="nav-leaderboard">Leaderboard</a>
+      <!-- <a href="#" id="nav-docs">Challenge Docs</a> -->
+      <a href="#" id="nav-submissions">Submissions</a>
+      <a href="#" id="nav-logout" style="background-color: #D99441; color: #fff;">Logout</a>
+    </nav>
+    <div id="error-msg" class="error hidden"></div>
+    <div id="success-msg" class="success hidden"></div>
+    <div id="login-section" class="card">
+      <h2>Login</h2>
+      <form id="login-form">
+        <div class="form-group">
+          <label>Username</label>
+          <input id="login-username" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" required>
+        </div>
+        <button type="submit" class="join-button">Login</button>
+      </form>
+      <p>Don't have an account? <a href="#" id="show-register">Register</a></p>
+    </div>
+    <div id="register-section" class="card hidden">
+      <h2>Register</h2>
+      <form id="register-form">
+        <div class="form-group">
+          <label>Username</label>
+          <input id="register-username" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="register-password" required>
+        </div>
+        <button type="submit" class="join-button">Register</button>
+      </form>
+      <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+    </div>
+    <div id="dashboard-section" class="card hidden">
+      <h2>Dashboard</h2>
+      <div><strong>Welcome, <span id="user-name"></span></strong></div>
+      <div class="form-group">
+        <label>Your API Key</label>
+        <div class="api-key" id="api-key"></div>
+      </div>
+    </div>
+    <div id="timeline-section" class="card hidden">
+      <h2>Timeline</h2>
+      <div class="timeline-container">
+          <div class="timeline-event active">
+              <div class="dot"></div>
+              <p class="date">July 15, 2025</p>
+              <p class="description">Pre-registration Opens</p>
+          </div>
+          <div class="timeline-event">
+              <div class="dot"></div>
+              <p class="date">August 18, 2025</p>
+              <p class="description">Warm-up Round Begins</p>
+          </div>
+          <div class="timeline-event">
+              <div class="dot"></div>
+              <p class="date">September 1, 2025</p>
+              <p class="description">Official Round Starts</p>
+          </div>
+          <div class="timeline-event">
+              <div class="dot"></div>
+              <p class="date">October 31, 2025</p>
+              <p class="description">Official Round Ends</p>
+          </div>
+          <div class="timeline-event">
+              <div class="dot"></div>
+              <p class="date">December 2025</p>
+              <p class="description">Result Announcement & Award Ceremony</p>
+          </div>
+      </div>
+  </div>            
+    <div id="leaderboard-section" class="card hidden">
+      <h2>Leaderboard</h2>
+      
+      <!-- Warm-up Round Leaderboard -->
+      <div style="margin-bottom: 40px;">
+        <h3>Warm-up Round Leaderboard</h3>
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Username</th>
+              <th>Total Score</th>
+              <th>Task 1: place_food</th>
+              <th>Task 2: take_photo</th>
+              <th>Task 3: three_robots_stack_cube</th>
+              <th>Task 4: long_pipeline_delivery</th>
+            </tr>
+          </thead>
+          <tbody id="warmup-leaderboard-body"></tbody>
+        </table>
+      </div>
+      
+      <!-- Official Round Leaderboard -->
+      <div style="margin-bottom: 20px;">
+        <h3>Official Round Leaderboard</h3>
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Username</th>
+              <th>Total Score</th>
+              <th>Task 1: place_food</th>
+              <th>Task 2: take_photo</th>
+              <th>Task 3: three_robots_stack_cube</th>
+              <th>Task 4: long_pipeline_delivery</th>
+            </tr>
+          </thead>
+          <tbody id="official-leaderboard-body"></tbody>
+        </table>
+      </div>
+      
+      <a href="#" id="refresh-leaderboard" class="join-button">Refresh Leaderboard</a>
+    </div>
+    <div id="docs-section" class="card hidden">
+      <h2>Challenge Documents</h2>
+      <ul class="docs-list" id="docs-list"></ul>
+    </div>
+    <div id="submissions-section" class="card hidden">
+      <h2>Your Submissions</h2>
+      
+      <table class="leaderboard-table" id="submissions-table">
+        <thead>
+          <tr><th>Submission ID</th><th>Timestamp (UTC+8)</th><th>Status</th><th>Round</th><th>Task</th><th>Score</th><th>Results</th><th>Logs</th></tr>
+        </thead>
+        <tbody id="submissions-body"></tbody>
+      </table>
+      <div id="submission-messages" class="card" style="margin-top: 18px; display: none;">
+        <div id="submission-error-msg" class="error hidden"></div>
+        <div id="submission-success-msg" class="success hidden"></div>
+      </div>
+      <a href="#" id="refresh-submissions" class="join-button">Refresh Submissions</a>
+      <div id="no-submissions" class="hidden">No submissions yet. Select file and click Upload.</div>
+      <div id="new-submission-empty-row" style="margin: 18px 0;">
+        <a href="#" id="new-submission" class="join-button" style="display: none;">New Submission</a>
+      </div>
+      <div id="upload-section" class="card hidden">
+        <h2>New Submission</h2>
+        <!-- Step 2: Round and Task Selection -->
+        <div id="round-task-selection">
+          <h3>Select Round and Task</h3>
+          <p>Choose the round and task for your submission. This cannot be changed after confirmation.</p>
+          <div class="upload-row">
+            <div class="upload-group">
+              <label for="round-select"><strong>Round:</strong></label>
+              <select id="round-select">
+                <option value="Warm-up">Warm-up Round</option>
+                <option value="Official">Official Round</option>
+              </select>
+            </div>
+            <div class="upload-group">
+              <label for="task-select"><strong>Task:</strong></label>
+              <select id="task-select">
+                <option value="1">Task 1: place_food</option>
+                <option value="2">Task 2: take_photo</option>
+                <option value="3">Task 3: three_robots_stack_cube</option>
+                <option value="4">Task 4: long_pipeline_delivery</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 20px;">
+            <a href="#" id="confirm-submission-btn" class="join-button">Confirm Submission</a>
+            <a href="#" id="cancel-submission-btn" class="join-button" style="background: #666; margin-left: 10px;">Cancel</a>
+          </div>
+        </div>
+        
+        <!-- Step 3: Upload Controls (after confirmation) -->
+        <div id="upload-controls" style="display: none;">
+          <h3>Upload Your Submission</h3>
+          <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>Submission Details:</strong><br>
+            <span id="submission-details">Round: <span id="confirmed-round"></span> | Task: <span id="confirmed-task"></span></span><br>
+            <strong>Submission ID:</strong> <span id="current-submission-id" style="font-family: monospace;"></span><br>
+            <strong>Your API Key:</strong> <span style="font-family: monospace;" id="current-api-key"></span>
+          </div>
+          
+          <!-- <div class="upload-row">
+            <div class="upload-group file-upload-group">
+              <label for="submission-file"><strong>File:</strong></label>
+              <div class="file-input-wrapper">
+                <label for="submission-file" class="file-input-label">Choose File</label>
+                <input type="file" id="submission-file" aria-label="Select file and click Upload">
+                <span class="file-input-filename" id="file-input-filename">No file chosen</span>
+              </div>
+            </div>
+            <div class="upload-group">
+              <a href="#" id="upload-btn" class="join-button hidden">Upload</a>
+            </div>
+          </div> -->
+          
+          <!-- Upload Progress Bar -->
+          <div id="upload-progress-container" class="upload-progress-container">
+            <div class="upload-progress-bar">
+              <div id="upload-progress-fill" class="upload-progress-fill"></div>
+            </div>
+              <div class="upload-progress-info">
+                <div class="upload-progress-metrics">
+                    <span id="upload-progress-percentage" class="upload-progress-percentage">0%</span>
+                    <span id="upload-progress-size" class="upload-progress-status">
+                      0 B / 0 B
+                    </span>
+                    <span id="upload-progress-speed" class="upload-progress-status">
+                      0 B/s
+                    </span>
+                </div>
+                <span id="upload-progress-status" class="upload-progress-status">Ready to upload</span>
+            </div>
+          </div>
+          
+          <!-- Submission Instructions -->
+          <div id="submission-instructions" style="margin-top: 25px;">
+            <h3 style="color: #D99441; margin-bottom: 20px;">Submission Instructions</h3>
+            
+            <p>We recommend using our <code class="api-key" style="font-size: 0.9em; display: inline;">python_submit.py</code> script for submission.</p>
+            
+            <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin: 20px 0; border-left: 4px solid #D99441;">
+              <strong style="color: #856404;">Note:</strong> To ensure fairness and security, you may only submit after completing or deleting your previous submission.<br>
+              <strong style="color: #856404;">Note:</strong> If the submission task has already been evaluated, you will not be able to upload it again.
+            </div>
+            
+            <h4 style="color: #2D3A7F; margin-top: 25px; margin-bottom: 15px;">Prerequisites</h4>
+            <p>First, download the Python submission script <code class="api-key" style="font-size: 0.9em; display: inline;">python_submit.py</code> from our GitHub repository.<br>
+            Make sure you are using <strong style="color: #D99441;">Python 3.6 or higher</strong>, and have the <code class="api-key" style="font-size: 0.9em; display: inline;">requests</code> library installed:</p>
+            <pre style="background: linear-gradient(135deg, #f4e7d1 0%, #e8d5a6 100%); color: #8b4513; padding: 15px; border-radius: 8px; overflow-x: auto; margin: 15px 0; border-left: 4px solid #D99441; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"><code>pip install requests</code></pre>
+            <p>Ensure your network is able to connect to the competition server.</p>
+            
+            <h4 style="color: #2D3A7F; margin-top: 25px; margin-bottom: 15px;">Prepare Your Submission Files</h4>
+            <p>You need to prepare the following three folders in your current working directory and organize them according to the specific structure:</p>
+            
+            <div style="background: #f8f9fb; border-radius: 8px; padding: 20px; margin: 20px 0; border-left: 4px solid #2D3A7F;">
+              <h5 style="color: #2D3A7F; margin-top: 0; margin-bottom: 15px;">📁 Directory Structure Overview</h5>
+              <pre style="background: #fff; color: #333; padding: 15px; border-radius: 6px; overflow-x: auto; margin: 0; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 0.9em; line-height: 1.4;"><code>submission/
+├── checkpoints/
+│   └── last.ckpt                    # Trained model checkpoint file
+├── configs/
+│   └── place_food.yaml             # Task configuration file (must match task name)
+└── custom_policy/
+    ├── deploy_policy.py             # Deployment policy file (required)
+    └── [other files...]             # Other related code files and subdirectories</code></pre>
+            </div>
+            
+            <ol style="margin-left: 25px; line-height: 1.8;">
+              <li style="margin-bottom: 15px;"><strong style="color: #D99441;">checkpoints Folder</strong>
+                <p style="margin: 8px 0 8px 0; color: #444;">Contains a <code class="api-key" style="font-size: 0.9em; display: inline;">.ckpt</code> format model checkpoint file. Filename can be arbitrary but should be meaningful.</p>
+                <ul style="margin-left: 25px; margin-top: 8px;">
+                  <li style="color: #666;"><em>Example path</em>: <code class="api-key" style="font-size: 0.9em; display: inline;">./checkpoints/last.ckpt</code></li>
+                </ul>
+              </li>
+              <li style="margin-bottom: 15px;"><strong style="color: #D99441;">configs Folder</strong>
+                <p style="margin: 8px 0 8px 0; color: #444;">Contains YAML format task configuration file. <strong style="color: #c00;">Filename must exactly match the selected task name:</strong></p>
+                <ul style="margin-left: 25px; margin-top: 8px;">
+                  <li style="color: #666;">Task 1 (place_food): <code class="api-key" style="font-size: 0.9em; display: inline;">./configs/place_food.yaml</code></li>
+                  <li style="color: #666;">Task 2 (take_photo): <code class="api-key" style="font-size: 0.9em; display: inline;">./configs/take_photo.yaml</code></li>
+                  <li style="color: #666;">Task 3 (three_robots_stack_cube): <code class="api-key" style="font-size: 0.9em; display: inline;">./configs/three_robots_stack_cube.yaml</code></li>
+                  <li style="color: #666;">Task 4 (long_pipeline_delivery): <code class="api-key" style="font-size: 0.9em; display: inline;">./configs/long_pipeline_delivery.yaml</code></li>
+                </ul>
+              </li>
+              <li style="margin-bottom: 15px;"><strong style="color: #D99441;">custom_policy Folder</strong>
+                <p style="margin: 8px 0 8px 0; color: #444;"><strong style="color: #c00;">Must contain <code class="api-key" style="font-size: 0.9em; display: inline;">deploy_policy.py</code></strong> as the evaluation system entry point. Can include any number of auxiliary Python files, subdirectories, and modules.</p>
+                <ul style="margin-left: 25px; margin-top: 8px;">
+                  <li style="color: #666;"><em>Required file</em>: <code class="api-key" style="font-size: 0.9em; display: inline;">./custom_policy/deploy_policy.py</code></li>
+                  <li style="color: #666;"><em>Optional</em>: Other Python files, subdirectories, and project structures</li>
+                </ul>
+              </li>
+            </ol>
+            
+            <h4 style="color: #2D3A7F; margin-top: 25px; margin-bottom: 15px;">Submitting with <code class="api-key" style="font-size: 0.9em; display: inline;">python_submit.py</code></h4>
+            
+            <p><strong style="color: #D99441;">Basic Usage</strong></p>
+            <pre style="background: linear-gradient(135deg, #f4e7d1 0%, #e8d5a6 100%); color: #8b4513; padding: 15px; border-radius: 8px; overflow-x: auto; margin: 15px 0; border-left: 4px solid #D99441; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"><code>python python_submit.py &lt;submission_id&gt; &lt;api_key&gt; &lt;checkpoint_file&gt; &lt;config_file&gt; &lt;policy_folder&gt;</code></pre>
+            
+            <p><strong style="color: #D99441;">Argument Description</strong></p>
+            <ul style="margin-left: 25px; line-height: 1.8;">
+              <li style="margin-bottom: 8px;"><code class="api-key" style="font-size: 0.9em; display: inline;">submission_id</code>: Your submission ID (obtain it from the competition platform)</li>
+              <li style="margin-bottom: 8px;"><code class="api-key" style="font-size: 0.9em; display: inline;">api_key</code>: Your API key (obtain it from the competition platform)</li>
+              <li style="margin-bottom: 8px;"><code class="api-key" style="font-size: 0.9em; display: inline;">checkpoint_file</code>: Path to the checkpoint file</li>
+              <li style="margin-bottom: 8px;"><code class="api-key" style="font-size: 0.9em; display: inline;">config_file</code>: Path to the config file</li>
+              <li style="margin-bottom: 8px;"><code class="api-key" style="font-size: 0.9em; display: inline;">policy_folder</code>: Path to the custom policy folder</li>
+            </ul>
+            
+            <p><strong style="color: #D99441;">Example</strong></p>
+            <pre style="background: linear-gradient(135deg, #f4e7d1 0%, #e8d5a6 100%); color: #8b4513; padding: 15px; border-radius: 8px; overflow-x: auto; margin: 15px 0; border-left: 4px solid #D99441; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"><code>python python_submit.py sub123 key123 ./checkpoints/last.ckpt ./configs/place_food.yaml ./custom_policy</code></pre>
+            
+            <h4 style="color: #2D3A7F; margin-top: 25px; margin-bottom: 15px;">Execution Steps</h4>
+            <p>When you run the script, it will perform the following steps:</p>
+            <ol style="margin-left: 25px; line-height: 1.8;">
+              <li style="margin-bottom: 8px;"><strong style="color: #D99441;">Input Validation</strong>: Check whether all required files and folders exist</li>
+              <li style="margin-bottom: 8px;"><strong style="color: #D99441;">Prepare Submission Structure</strong>: Organize files as required by the competition</li>
+              <li style="margin-bottom: 8px;"><strong style="color: #D99441;">File Packaging</strong>: Compress all files into a zip archive</li>
+              <li style="margin-bottom: 8px;"><strong style="color: #D99441;">Chunked Upload</strong>: Upload the zip file in chunks (supports resume on failure)</li>
+              <li style="margin-bottom: 8px;"><strong style="color: #D99441;">Trigger Evaluation</strong>: Notify the server to start evaluating your submission</li>
+              <li style="margin-bottom: 8px;"><strong style="color: #D99441;">Clean Up</strong>: Delete any temporary files created during submission</li>
+            </ol>
+            
+            <h4 style="color: #2D3A7F; margin-top: 25px; margin-bottom: 15px;">Network Configuration</h4>
+            <p>By default, the script connects to the server at:</p>
+            <pre style="background: linear-gradient(135deg, #f4e7d1 0%, #e8d5a6 100%); color: #8b4513; padding: 15px; border-radius: 8px; overflow-x: auto; margin: 15px 0; border-left: 4px solid #D99441; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"><code># Default backend URL - can be overridden by environment variable
+backend_url = os.environ.get('BACKEND_URL', 'https://your-server.com')</code></pre>
+            <p>You can override the backend server address by setting the <code class="api-key" style="font-size: 0.9em; display: inline;">BACKEND_URL</code> environment variable:</p>
+            <pre style="background: linear-gradient(135deg, #f4e7d1 0%, #e8d5a6 100%); color: #8b4513; padding: 15px; border-radius: 8px; overflow-x: auto; margin: 15px 0; border-left: 4px solid #D99441; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"><code>export BACKEND_URL=https://your-server.com
+python python_submit.py ...</code></pre>
+            <p><strong style="color: #c00;">Make sure to verify whether <code class="api-key" style="font-size: 0.9em; display: inline;">BACKEND_URL</code> has been modified before submitting.</strong></p>
+            
+            <h4 style="color: #2D3A7F; margin-top: 25px; margin-bottom: 15px;">Error Handling</h4>
+            <ul style="margin-left: 25px; line-height: 1.8;">
+              <li style="margin-bottom: 8px;">If any file is missing, the script will stop and report the error</li>
+              <li style="margin-bottom: 8px;">If the upload fails due to network issues, it will retry up to 5 times</li>
+              <li style="margin-bottom: 8px;">If the submission has already been evaluated, the upload will be skipped</li>
+              <li style="margin-bottom: 8px;">Resume is supported: you can rerun the same command to continue an interrupted upload</li>
+            </ul>
+            
+            <h4 style="color: #2D3A7F; margin-top: 25px; margin-bottom: 15px;">Frequently Asked Questions</h4>
+            
+            <div style="background: #f8f9fb; border-radius: 8px; padding: 20px; margin: 15px 0; border-left: 4px solid #2D3A7F;">
+              <p style="margin-bottom: 15px;"><strong style="color: #2D3A7F;">Q: What should I do if I get a "File not found" error?</strong><br>
+              <strong style="color: #080;">A:</strong> Check whether the file paths are correct and whether the files actually exist in the specified locations.</p>
+              
+              <p style="margin-bottom: 15px;"><strong style="color: #2D3A7F;">Q: What if the upload is very slow?</strong><br>
+              <strong style="color: #080;">A:</strong> This is normal for large files. They are uploaded in chunks. If the upload is interrupted, simply rerun the command. Uploaded parts will be skipped.</p>
+              
+              <p style="margin-bottom: 15px;"><strong style="color: #2D3A7F;">Q: How do I get my <code class="api-key" style="font-size: 0.9em; display: inline;">submission_id</code> and <code class="api-key" style="font-size: 0.9em; display: inline;">api_key</code>?</strong><br>
+              <strong style="color: #080;">A:</strong> These can be obtained from the official competition website or platform.</p>
+              
+              <p style="margin-bottom: 15px;"><strong style="color: #2D3A7F;">Q: Can I submit multiple versions with different <code class="api-key" style="font-size: 0.9em; display: inline;">submission_id</code>s at the same time?</strong><br>
+              <strong style="color: #080;">A:</strong> No. The script submits one version at a time. Each <code class="api-key" style="font-size: 0.9em; display: inline;">submission_id</code> corresponds to a separate submission.</p>
+              
+              <p style="margin-bottom: 0;"><strong style="color: #2D3A7F;">Q: I submitted using <code class="api-key" style="font-size: 0.9em; display: inline;">python_submit.py</code>. How do I submit another one?</strong><br>
+              <strong style="color: #080;">A:</strong> Refresh this page.</p>
+            </div>
+          </div>
+          
+          <div style="margin-top: 20px;">
+            <a href="#" id="delete-submission-btn" class="join-button" style="background: #c00; color: #fff;">Delete Submission</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    const backendUrl = 'http://101.126.43.99';
+    const errorMsg = document.getElementById('error-msg');
+    const successMsg = document.getElementById('success-msg');
+    const mainNav = document.getElementById('main-nav');
+    const loginSection = document.getElementById('login-section');
+    const registerSection = document.getElementById('register-section');
+    const dashboardSection = document.getElementById('dashboard-section');
+    const timelineSection = document.getElementById('timeline-section');
+    const leaderboardSection = document.getElementById('leaderboard-section');
+    const docsSection = document.getElementById('docs-section');
+    const submissionsSection = document.getElementById('submissions-section');
+    const userNameSpan = document.getElementById('user-name');
+    const apiKeyDiv = document.getElementById('api-key');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const showRegisterLink = document.getElementById('show-register');
+    const showLoginLink = document.getElementById('show-login');
+    const navDashboardBtn = document.getElementById('nav-dashboard');
+    const navLeaderboardBtn = document.getElementById('nav-leaderboard');
+    const navDocsBtn = document.getElementById('nav-docs');
+    const navSubmissionsBtn = document.getElementById('nav-submissions');
+    const navLogoutBtn = document.getElementById('nav-logout');
+    const refreshLeaderboardBtn = document.getElementById('refresh-leaderboard');
+    const refreshSubmissionsBtn = document.getElementById('refresh-submissions');
+    const newSubmissionBtn = document.getElementById('new-submission');
+    const startNewSubmissionBtn = document.getElementById('start-new-submission-btn');
+    const roundTaskSelection = document.getElementById('round-task-selection');
+    const roundSelect = document.getElementById('round-select');
+    const taskSelect = document.getElementById('task-select');
+    const taskMinus = document.getElementById('task-minus');
+    const taskPlus = document.getElementById('task-plus');
+    const confirmSubmissionBtn = document.getElementById('confirm-submission-btn');
+    const cancelSubmissionBtn = document.getElementById('cancel-submission-btn');
+    const uploadControls = document.getElementById('upload-controls');
+    const confirmedRound = document.getElementById('confirmed-round');
+    const confirmedTask = document.getElementById('confirmed-task');
+    const currentSubmissionIdSpan = document.getElementById('current-submission-id');
+    const currentApiKeySpan = document.getElementById('current-api-key');
+    const deleteSubmissionBtn = document.getElementById('delete-submission-btn');
+    const uploadBtn = document.getElementById('upload-btn');
+    const submissionFileInput = document.getElementById('submission-file');
+    const fileInputFilename = document.getElementById('file-input-filename');
+    
+    // Upload progress elements
+    const uploadProgressContainer = document.getElementById('upload-progress-container');
+    const uploadProgressFill = document.getElementById('upload-progress-fill');
+    const uploadProgressPercentage = document.getElementById('upload-progress-percentage');
+    const uploadProgressStatus = document.getElementById('upload-progress-status');
+
+    let currentView = 'login';
+    let user = null;
+    let apiKey = '';
+    let warmupLeaderboard = [];
+    let officialLeaderboard = [];
+    let docs = [];
+    let submissions = [];
+    let newSubmissionId = '';
+    let currentSubmissionRound = '';
+    let currentSubmissionTask = '';
+
+    // Task name mapping for display
+    const taskNames = {
+      '1': 'place_food',
+      '2': 'take_photo', 
+      '3': 'three_robots_stack_cube',
+      '4': 'long_pipeline_delivery'
+    };
+
+    function getTaskDisplayName(taskNumber) {
+      const taskName = taskNames[taskNumber] || taskNumber;
+      return `Task ${taskNumber}: ${taskName}`;
+    }
+
+    // Progress bar control functions
+    function showProgressBar() {
+      uploadProgressContainer.style.display = 'block';
+      uploadProgressContainer.classList.remove('error', 'success');
+    }
+    
+    function hideProgressBar() {
+      uploadProgressContainer.style.display = 'none';
+      uploadProgressContainer.classList.remove('error', 'success');
+    }
+    
+    function updateProgress(percentage, status, loaded = 0, total = 0, speed = 0) {
+      uploadProgressFill.style.width = percentage + '%';
+      uploadProgressPercentage.textContent = Math.round(percentage) + '%';
+      uploadProgressStatus.textContent = status;
+      
+      // Update size display
+      const uploadProgressSize = document.getElementById('upload-progress-size');
+      if (uploadProgressSize) {
+        if (total > 0) {
+          uploadProgressSize.textContent = `${formatBytes(loaded)} / ${formatBytes(total)}`;
+        } else {
+          uploadProgressSize.textContent = '0 B / 0 B';
+        }
+      }
+      
+      // Update speed display
+      const uploadProgressSpeed = document.getElementById('upload-progress-speed');
+      if (uploadProgressSpeed) {
+        if (speed > 0) {
+          uploadProgressSpeed.textContent = `${formatBytes(speed)}/s`;
+        } else {
+          uploadProgressSpeed.textContent = '0 B/s';
+        }
+      }
+    }
+    
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+    
+    function setProgressError(status) {
+      uploadProgressContainer.classList.add('error');
+      uploadProgressStatus.textContent = status;
+    }
+    
+    function setProgressSuccess(status) {
+      uploadProgressContainer.classList.add('success');
+      uploadProgressStatus.textContent = status;
+    }
+
+    function showError(message) {
+      document.getElementById('submission-messages').style.display = '';
+      document.getElementById('submission-error-msg').textContent = message;
+      document.getElementById('submission-error-msg').classList.remove('hidden');
+      document.getElementById('submission-success-msg').classList.add('hidden');
+    }
+
+    function showSuccess(message) {
+      document.getElementById('submission-messages').style.display = '';
+      document.getElementById('submission-success-msg').textContent = message;
+      document.getElementById('submission-success-msg').classList.remove('hidden');
+      document.getElementById('submission-error-msg').classList.add('hidden');
+    }
+
+    function clearErrorMessages() {
+      document.getElementById('submission-error-msg').classList.add('hidden');
+      document.getElementById('submission-success-msg').classList.add('hidden');
+      document.getElementById('submission-messages').style.display = 'none';
+    }
+
+    function hideAllSections() {
+      loginSection.classList.add('hidden');
+      registerSection.classList.add('hidden');
+      dashboardSection.classList.add('hidden');
+      timelineSection.classList.add('hidden');
+      leaderboardSection.classList.add('hidden');
+      docsSection.classList.add('hidden');
+      submissionsSection.classList.add('hidden');
+      mainNav.classList.add('hidden');
+    }
+
+    function showView(view) {
+      hideAllSections();
+      clearErrorMessages(); // Clear any error messages when switching views
+      if (view === 'login') {
+        loginSection.classList.remove('hidden');
+        mainNav.classList.add('hidden');
+      } else if (view === 'register') {
+        registerSection.classList.remove('hidden');
+        mainNav.classList.add('hidden');
+      } else if (view === 'dashboard') {
+        dashboardSection.classList.remove('hidden');
+        timelineSection.classList.remove('hidden');
+        mainNav.classList.remove('hidden');
+        userNameSpan.textContent = user || 'You';
+        apiKeyDiv.textContent = apiKey;
+        // Also update submission page API key if it exists
+        if (currentApiKeySpan) {
+          currentApiKeySpan.textContent = apiKey;
+        }
+      } else if (view === 'leaderboard') {
+        leaderboardSection.classList.remove('hidden');
+        mainNav.classList.remove('hidden');
+        fetchLeaderboard();
+      } else if (view === 'docs') {
+        docsSection.classList.remove('hidden');
+        mainNav.classList.remove('hidden');
+        fetchDocs();
+      } else if (view === 'submissions') {
+        submissionsSection.classList.remove('hidden');
+        mainNav.classList.remove('hidden');
+        // Update API key display when showing submissions
+        if (currentApiKeySpan) {
+          currentApiKeySpan.textContent = apiKey;
+        }
+        fetchSubmissions();
+      }
+      currentView = view;
+    }
+
+    async function checkSession() {
+      try {
+        console.log('Checking session...');
+        const res = await axios.get(backendUrl + '/api/user/api_key', { withCredentials: true });
+        console.log('Session response:', res.data);
+        user = res.data.username;
+        apiKey = res.data.api_key;
+        showView('dashboard');
+      } catch (e) {
+        console.error('Session check error:', e);
+        if (e.response?.status === 401) {
+          console.log('User not logged in, showing login page');
+        }
+        showView('login');
+      }
+    }
+
+    async function loginUser(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value;
+      const password = document.getElementById('login-password').value;
+      try {
+        const res = await axios.post(backendUrl + '/api/login', { username, password }, { withCredentials: true });
+        user = username;
+        // Get API key after successful login
+        const keyRes = await axios.get(backendUrl + '/api/user/api_key', { withCredentials: true });
+        apiKey = keyRes.data.api_key;
+        showView('dashboard');
+      } catch (e) {
+        showError(e.response?.data?.error || 'Login failed.');
+      }
+    }
+
+    async function registerUser(e) {
+      e.preventDefault();
+      const username = document.getElementById('register-username').value;
+      const password = document.getElementById('register-password').value;
+      try {
+        await axios.post(backendUrl + '/api/register', { username, password });
+        showSuccess('Registration successful! Please login.');
+        showView('login');
+      } catch (e) {
+        showError(e.response?.data?.error || 'Registration failed.');
+      }
+    }
+
+    async function logoutUser() {
+      try {
+        await axios.post(backendUrl + '/api/logout', {}, { withCredentials: true });
+        user = null;
+        apiKey = '';
+        showView('login');
+      } catch (e) {
+        showError('Logout failed.');
+      }
+    }
+
+    async function fetchLeaderboard() {
+      try {
+        const res = await axios.get(backendUrl + '/api/leaderboard');
+        warmupLeaderboard = res.data.warmup_leaderboard;
+        officialLeaderboard = res.data.official_leaderboard;
+        renderLeaderboard();
+      } catch (e) {
+        showError(e.response?.data?.error || 'Failed to fetch leaderboard.');
+      }
+    }
+
+    async function fetchDocs() {
+      try {
+        const res = await axios.get(backendUrl + '/api/challenge/docs');
+        docs = res.data.docs;
+        renderDocs();
+      } catch (e) {
+        showError(e.response?.data?.error || 'Failed to fetch docs.');
+      }
+    }
+
+    async function fetchSubmissions() {
+      try {
+        // Clear any previous error messages
+        document.getElementById('submission-error-msg').classList.add('hidden');
+        document.getElementById('submission-success-msg').classList.add('hidden');
+        document.getElementById('submission-messages').style.display = 'none';
+        
+        console.log('Fetching submissions...');
+        const res = await axios.get(backendUrl + '/api/submissions', { withCredentials: true });
+        console.log('Submissions response:', res.data);
+        submissions = res.data.submissions;
+        // Restore in-progress submission if any
+        const inProgress = submissions.find(sub => sub.status === 'created');
+        if (inProgress) {
+          newSubmissionId = inProgress.submission_id;
+          currentSubmissionRound = inProgress.round || '';
+          currentSubmissionTask = inProgress.task || '';
+        } else {
+          newSubmissionId = '';
+          currentSubmissionRound = '';
+          currentSubmissionTask = '';
+        }
+        renderSubmissions();
+      } catch (e) {
+        console.error('Fetch submissions error:', e);
+        console.error('Error response:', e.response);
+        if (e.response?.status === 401) {
+          showError('Not logged in. Please login again.');
+          showView('login');
+        } else {
+          showError(e.response?.data?.error || 'Failed to fetch submissions.');
+        }
+      }
+    }
+
+    function renderLeaderboard() {
+      // Render Warm-up Leaderboard
+      const warmupBody = document.getElementById('warmup-leaderboard-body');
+      warmupBody.innerHTML = '';
+      
+      if (warmupLeaderboard.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="7" style="text-align: center; color: #666;">No warm-up round submissions yet</td>';
+        warmupBody.appendChild(row);
+      } else {
+        warmupLeaderboard.forEach((entry, idx) => {
+          const row = document.createElement('tr');
+          const task1Score = entry.tasks['1'] !== undefined ? entry.tasks['1'].toFixed(4) : '-';
+          const task2Score = entry.tasks['2'] !== undefined ? entry.tasks['2'].toFixed(4) : '-';
+          const task3Score = entry.tasks['3'] !== undefined ? entry.tasks['3'].toFixed(4) : '-';
+          const task4Score = entry.tasks['4'] !== undefined ? entry.tasks['4'].toFixed(4) : '-';
+          
+          row.innerHTML = `
+            <td>${idx + 1}</td>
+            <td><strong>${entry.username}</strong></td>
+            <td><strong style="color: #D99441;">${entry.total_score.toFixed(4)}</strong></td>
+            <td>${task1Score}</td>
+            <td>${task2Score}</td>
+            <td>${task3Score}</td>
+            <td>${task4Score}</td>
+          `;
+          warmupBody.appendChild(row);
+        });
+      }
+      
+      // Render Official Leaderboard
+      const officialBody = document.getElementById('official-leaderboard-body');
+      officialBody.innerHTML = '';
+      if (officialLeaderboard.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="7" style="text-align: center; color: #666;">No official round submissions yet</td>';
+        officialBody.appendChild(row);
+      } else {
+        officialLeaderboard.forEach((entry, idx) => {
+          const row = document.createElement('tr');
+          const task1Score = entry.tasks['1'] !== undefined ? entry.tasks['1'].toFixed(4) : '-';
+          const task2Score = entry.tasks['2'] !== undefined ? entry.tasks['2'].toFixed(4) : '-';
+          const task3Score = entry.tasks['3'] !== undefined ? entry.tasks['3'].toFixed(4) : '-';
+          const task4Score = entry.tasks['4'] !== undefined ? entry.tasks['4'].toFixed(4) : '-';
+          
+          row.innerHTML = `
+            <td>${idx + 1}</td>
+            <td><strong>${entry.username}</strong></td>
+            <td><strong style="color: #D99441;">${entry.total_score.toFixed(4)}</strong></td>
+            <td>${task1Score}</td>
+            <td>${task2Score}</td>
+            <td>${task3Score}</td>
+            <td>${task4Score}</td>
+          `;
+          officialBody.appendChild(row);
+        });
+      }
+    }
+
+    function renderDocs() {
+      const docsList = document.getElementById('docs-list');
+      docsList.innerHTML = '';
+      docs.forEach(doc => {
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="${backendUrl}/api/challenge/docs/${doc}" target="_blank">${doc}</a>`;
+        docsList.appendChild(li);
+      });
+    }
+
+    function formatTimestampToBeijing(ts) {
+      if (typeof ts === 'string' && !ts.endsWith('Z')) ts = ts + 'Z';
+      const d = new Date(ts);
+      const beijing = new Date(d.getTime() + 8 * 60 * 60 * 1000);
+      const yyyy = beijing.getUTCFullYear();
+      const mm = String(beijing.getUTCMonth() + 1).padStart(2, '0');
+      const dd = String(beijing.getUTCDate()).padStart(2, '0');
+      const hh = String(beijing.getUTCHours()).padStart(2, '0');
+      const mi = String(beijing.getUTCMinutes()).padStart(2, '0');
+      const ss = String(beijing.getUTCSeconds()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+    }
+
+    function renderSubmissions() {
+      const submissionsBody = document.getElementById('submissions-body');
+      submissionsBody.innerHTML = '';
+      
+      // Helper function to safely set element display
+      function safeSetDisplay(elementId, displayValue) {
+        const element = document.getElementById(elementId);
+        if (element) {
+          element.style.display = displayValue;
+        }
+      }
+      
+      // Helper function to safely toggle class
+      function safeToggleClass(elementId, className, add) {
+        const element = document.getElementById(elementId);
+        if (element) {
+          if (add) {
+            element.classList.remove(className);
+          } else {
+            element.classList.add(className);
+          }
+        }
+      }
+      
+      if (submissions.length === 0) {
+        safeToggleClass('no-submissions', 'hidden', true);
+        safeToggleClass('submissions-table', 'hidden', false);
+        safeToggleClass('upload-section', 'hidden', false);
+        safeSetDisplay('new-submission', '');
+        safeSetDisplay('submission-id-label', 'none');
+        safeSetDisplay('delete-submission', 'none');
+        safeSetDisplay('new-submission-empty', 'none');
+        safeSetDisplay('refresh-submissions', 'none');
+        safeSetDisplay('submission-messages', 'none');
+        return;
+      }
+      
+      safeSetDisplay('refresh-submissions', '');
+      safeSetDisplay('new-submission-empty', 'none');
+      safeToggleClass('no-submissions', 'hidden', false);
+      safeToggleClass('submissions-table', 'hidden', true);
+      
+      // Check if there's a submission with status "created"
+      const createdSubmission = submissions.find(sub => sub.status === 'created');
+      
+      if (createdSubmission) {
+        // Auto-populate with existing submission details
+        newSubmissionId = createdSubmission.submission_id;
+        currentSubmissionRound = createdSubmission.round;
+        currentSubmissionTask = createdSubmission.task;
+        
+        // Show upload section and controls for existing submission
+        safeToggleClass('upload-section', 'hidden', true);
+        safeToggleClass('upload-controls', 'hidden', true);
+        safeToggleClass('create-submission-section', 'hidden', false);
+        safeSetDisplay('new-submission', 'none');
+        safeSetDisplay('submission-id-label', '');
+        safeSetDisplay('delete-submission', '');
+        safeSetDisplay('submission-messages', 'none');
+        
+        // Hide the "New Submission" button when there's an existing submission
+        const newSubmissionBtn = document.getElementById('new-submission');
+        if (newSubmissionBtn) {
+          newSubmissionBtn.style.display = 'none';
+        }
+        
+        // Update the round and task selectors to match the current submission
+        if (currentSubmissionRound && roundSelect) {
+          roundSelect.value = currentSubmissionRound;
+        }
+        if (currentSubmissionTask && taskSelect) {
+          taskSelect.value = currentSubmissionTask;
+        }
+        
+        // Update display elements
+        if (confirmedRound) {
+          confirmedRound.textContent = currentSubmissionRound;
+        }
+        if (confirmedTask) {
+          confirmedTask.textContent = getTaskDisplayName(currentSubmissionTask);
+        }
+        if (currentSubmissionIdSpan) {
+          currentSubmissionIdSpan.textContent = newSubmissionId;
+        }
+        
+        // Show upload controls (skip round/task selection since submission already exists)
+        const roundTaskSelection = document.getElementById('round-task-selection');
+        const uploadControls = document.getElementById('upload-controls');
+        
+        if (roundTaskSelection) {
+          roundTaskSelection.style.display = 'none';
+        }
+        
+        if (uploadControls) {
+          uploadControls.style.display = 'block';
+        }
+        
+        showSuccess(`Found existing submission (${newSubmissionId}) for ${currentSubmissionRound} Round, ${getTaskDisplayName(currentSubmissionTask)}. Please upload your file to complete the submission.`);
+      } else {
+        // No created submission, hide upload section and show normal state
+        safeToggleClass('upload-section', 'hidden', false);
+        safeSetDisplay('new-submission', '');
+        safeSetDisplay('submission-id-label', 'none');
+        safeSetDisplay('delete-submission', 'none');
+        safeSetDisplay('submission-messages', '');
+        
+        // Show the "New Submission" button when there's no existing submission
+        const newSubmissionBtn = document.getElementById('new-submission');
+        if (newSubmissionBtn) {
+          newSubmissionBtn.style.display = '';
+        }
+        
+        // Reset submission variables
+        newSubmissionId = '';
+        currentSubmissionRound = '';
+        currentSubmissionTask = '';
+      }
+      
+      submissions.forEach(sub => {
+        const row = document.createElement('tr');
+        
+        // Create download link for evaluated submissions
+        let resultsCell = '';
+        if (sub.status === 'evaluated' && sub.score !== undefined) {
+          resultsCell = `<a href="${backendUrl}/api/submit/download_results/${sub.submission_id}" class="join-button" style="font-size: 0.9em; padding: 4px 8px; margin: 0;">Download</a>`;
+        } else {
+          resultsCell = '-';
+        }
+        
+        // Create download link for logs (available for all submissions that have been processed)
+        let logsCell = '';
+        if (sub.status === 'evaluated' || sub.status === 'submission error' || sub.status === 'uploaded') {
+          logsCell = `<a href="${backendUrl}/api/submit/download_logs/${sub.submission_id}" class="join-button" style="font-size: 0.9em; padding: 4px 8px; margin: 0;">Download</a>`;
+        } else {
+          logsCell = '-';
+        }
+        
+        row.innerHTML = `
+          <td>${sub.submission_id}</td>
+          <td>${formatTimestampToBeijing(sub.timestamp)}</td>
+          <td>${sub.status}</td>
+          <td>${sub.round !== undefined ? sub.round : ''}</td>
+          <td>${sub.task !== undefined ? getTaskDisplayName(sub.task) : ''}</td>
+          <td>${sub.score !== undefined ? sub.score : ''}</td>
+          <td>${resultsCell}</td>
+          <td>${logsCell}</td>
+        `;
+        submissionsBody.appendChild(row);
+      });
+      
+      if (submissionFileInput) {
+        submissionFileInput.value = ''; // Clear file input
+      }
+      if (uploadBtn) {
+        uploadBtn.classList.add('hidden'); // Hide upload button until file is selected
+      }
+      hideProgressBar(); // Hide progress bar when rendering submissions
+    }
+
+    // Step 1: Start new submission
+    function startNewSubmission() {
+      // Show the upload section
+      const uploadSection = document.getElementById('upload-section');
+      if (uploadSection) {
+        uploadSection.classList.remove('hidden');
+      }
+      
+      // Show round/task selection and hide upload controls
+      const roundTaskSelection = document.getElementById('round-task-selection');
+      const uploadControls = document.getElementById('upload-controls');
+      
+      if (roundTaskSelection) {
+        roundTaskSelection.style.display = 'block';
+      }
+      
+      if (uploadControls) {
+        uploadControls.style.display = 'none';
+      }
+    }
+
+    // Step 2: Confirm submission
+    async function confirmSubmission() {
+      const round = roundSelect.value;
+      const task = taskSelect.value;
+      
+      // Check if user already has a submission for this round/task combination
+      const existingSubmission = submissions.find(sub => 
+        sub.round === round && sub.task === task && sub.status === 'created'
+      );
+      
+      if (existingSubmission) {
+        showError(`You already have a submission for ${round} Round, ${getTaskDisplayName(task)}. Please delete it first or choose different round/task.`);
+        return;
+      }
+      
+      try {
+        const res = await axios.post(backendUrl + '/api/submit', { round, task }, { withCredentials: true });
+        newSubmissionId = res.data.submission_id;
+        currentSubmissionRound = round;
+        currentSubmissionTask = task;
+        
+        // Update the display
+        confirmedRound.textContent = round;
+        confirmedTask.textContent = getTaskDisplayName(task);
+        currentSubmissionIdSpan.textContent = newSubmissionId;
+        
+        // Show upload controls
+        const roundTaskSelection = document.getElementById('round-task-selection');
+        const uploadControls = document.getElementById('upload-controls');
+        
+        if (roundTaskSelection) {
+          roundTaskSelection.style.display = 'none';
+        }
+        
+        if (uploadControls) {
+          uploadControls.style.display = 'block';
+        }
+        
+        showSuccess(`Submission created successfully! ID: ${newSubmissionId}`);
+        
+        // Fetch submissions to update the table
+        await fetchSubmissions();
+      } catch (e) {
+        showError(e.response?.data?.error || 'Failed to create submission.');
+      }
+    }
+
+    // Step 3: Cancel submission
+    function cancelSubmission() {
+      // Hide the entire upload section
+      const uploadSection = document.getElementById('upload-section');
+      if (uploadSection) {
+        uploadSection.classList.add('hidden');
+      }
+      
+      // Reset form
+      roundSelect.value = 'Warm-up';
+      taskSelect.value = '1';
+    }
+
+    async function uploadNewSubmission() {
+      if (!newSubmissionId) {
+        showError('No submission ID selected.');
+        return;
+      }
+      if (!submissionFileInput.files.length) {
+        showError('Please select a file to upload.');
+        return;
+      }
+      
+      // Show progress bar and disable upload button
+      showProgressBar();
+      const totalSize = submissionFileInput.files[0].size;
+      updateProgress(0, 'Preparing upload...', 0, totalSize, 0);
+      uploadBtn.classList.add('hidden');
+      
+      // Get round and task
+      const round = document.getElementById('round-select').value;
+      const task = document.getElementById('task-select').value;
+      const formData = new FormData();
+      formData.append('file', submissionFileInput.files[0]);
+      formData.append('submission_id', newSubmissionId);
+      formData.append('api_key', apiKey);
+      formData.append('round', round);
+      formData.append('task', task);
+      
+      // Track upload progress with speed calculation
+      let startTime = Date.now();
+      let lastLoaded = 0;
+      let lastTime = startTime;
+      
+      try {
+        await axios.post(backendUrl + '/api/submit/upload', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+          onUploadProgress: (progressEvent) => {
+            const currentTime = Date.now();
+            const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            
+            // Calculate upload speed
+            const timeDiff = (currentTime - lastTime) / 1000; // Convert to seconds
+            const bytesDiff = progressEvent.loaded - lastLoaded;
+            const speed = timeDiff > 0 ? bytesDiff / timeDiff : 0;
+            
+            updateProgress(percentCompleted, 'Uploading file...', progressEvent.loaded, progressEvent.total, speed);
+            
+            lastLoaded = progressEvent.loaded;
+            lastTime = currentTime;
+          }
+        });
+        
+        // Upload completed, show evaluation status
+        const totalSize = submissionFileInput.files[0].size;
+        updateProgress(100, 'Upload complete! Starting evaluation...', totalSize, totalSize, 0);
+        setProgressSuccess('Upload successful!');
+        showSuccess('File uploaded! Evaluating...');
+        
+        // Auto-evaluate after upload
+        try {
+          updateProgress(100, 'Evaluating submission...', totalSize, totalSize, 0);
+          const res = await axios.post(backendUrl + '/api/submit/eval', {
+            submission_id: newSubmissionId,
+            api_key: apiKey,
+          });
+          
+          setProgressSuccess('Evaluation complete!');
+          showSuccess('Evaluation complete! Score: ' + res.data.score);
+          fetchLeaderboard();
+          
+          // After evaluation, reset everything
+          newSubmissionId = '';
+          currentSubmissionRound = '';
+          currentSubmissionTask = '';
+          
+          // Hide the upload section
+          const uploadSection = document.getElementById('upload-section');
+          if (uploadSection) {
+            uploadSection.classList.add('hidden');
+          }
+          
+          // Reset form
+          roundSelect.value = 'Warm-up';
+          taskSelect.value = '1';
+          await fetchSubmissions();
+          
+          // Hide progress bar after a short delay
+          setTimeout(() => {
+            hideProgressBar();
+          }, 2000);
+          
+        } catch (e) {
+          setProgressError('Evaluation failed');
+          showError(e.response?.data?.error || 'Evaluation failed.');
+          uploadBtn.classList.remove('hidden'); // Re-enable upload button on evaluation error
+        }
+      } catch (e) {
+        setProgressError('Upload failed');
+        showError(e.response?.data?.error || 'File upload failed.');
+        uploadBtn.classList.remove('hidden'); // Re-enable upload button on upload error
+      }
+    }
+
+    async function deleteSubmission() {
+      if (!newSubmissionId) {
+        showError('No submission to delete.');
+        return;
+      }
+      
+      if (!confirm('Are you sure you want to delete this submission? This will allow you to create a new submission with different round/task.')) {
+        return;
+      }
+      
+      try {
+        await axios.post(backendUrl + '/api/submit/delete', { submission_id: newSubmissionId }, { withCredentials: true });
+        showSuccess('Submission deleted successfully.');
+        newSubmissionId = '';
+        currentSubmissionRound = '';
+        currentSubmissionTask = '';
+        
+        // Hide the upload section
+        const uploadSection = document.getElementById('upload-section');
+        if (uploadSection) {
+          uploadSection.classList.add('hidden');
+        }
+        
+        // Reset form
+        roundSelect.value = 'Warm-up';
+        taskSelect.value = '1';
+        await fetchSubmissions();
+      } catch (e) {
+        showError(e.response?.data?.error || 'Failed to delete submission.');
+      }
+    }
+
+    function init() {
+      checkSession();
+      loginForm.addEventListener('submit', loginUser);
+      registerForm.addEventListener('submit', registerUser);
+      showRegisterLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('register');
+      });
+      showLoginLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('login');
+      });
+      navDashboardBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('dashboard');
+      });
+      navLeaderboardBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('leaderboard');
+      });
+      if (navDocsBtn) {
+        navDocsBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          showView('docs');
+        });
+      }
+      navSubmissionsBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('submissions');
+      });
+      navLogoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        logoutUser();
+      });
+      refreshLeaderboardBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        fetchLeaderboard();
+      });
+      refreshSubmissionsBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        fetchSubmissions();
+      });
+      
+      // Add event listeners for submission buttons
+      if (newSubmissionBtn) {
+        newSubmissionBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          console.log('New submission button clicked');
+          startNewSubmission();
+        });
+      }
+      
+      if (startNewSubmissionBtn) {
+        startNewSubmissionBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          console.log('Start new submission button clicked');
+          startNewSubmission();
+        });
+      } else {
+        console.error('startNewSubmissionBtn not found');
+      }
+      
+      if (confirmSubmissionBtn) {
+        confirmSubmissionBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          console.log('Confirm submission button clicked');
+          confirmSubmission();
+        });
+      } else {
+        console.error('confirmSubmissionBtn not found');
+      }
+      
+      if (cancelSubmissionBtn) {
+        cancelSubmissionBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          console.log('Cancel submission button clicked');
+          cancelSubmission();
+        });
+      } else {
+        console.error('cancelSubmissionBtn not found');
+      }
+      
+      if (uploadBtn) {
+        uploadBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          uploadNewSubmission();
+        });
+      }
+      
+      if (deleteSubmissionBtn) {
+        deleteSubmissionBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          deleteSubmission();
+        });
+      }
+      
+      // File input handling
+      if (submissionFileInput) {
+        submissionFileInput.addEventListener('change', () => {
+          const file = submissionFileInput.files[0];
+          if (file) {
+            fileInputFilename.textContent = file.name;
+            uploadBtn.classList.remove('hidden');
+          } else {
+            fileInputFilename.textContent = 'No file chosen';
+            uploadBtn.classList.add('hidden');
+          }
+        });
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html> 
